@@ -1,1 +1,90 @@
 
+
+
+```html
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>DURVA'S BLOCK WORLD 3D</title>
+<style>
+body{margin:0;overflow:hidden;font-family:Arial}
+canvas{display:block}
+#name{position:absolute;top:10px;width:100%;text-align:center;color:white;font-weight:bold;font-size:20px;text-shadow:2px 2px 5px black}
+#move{position:absolute;bottom:15px;left:15px}
+button{width:55px;height:50px;margin:3px;background:#333;color:white;border:2px solid white;border-radius:10px;font-size:20px}
+#jump{position:absolute;right:15px;bottom:20px}
+</style>
+</head>
+<body>
+<div id="name">DURVA'S BLOCK WORLD 3D</div>
+<div id="move">
+<button id="left">◀</button>
+<button id="up">▲</button>
+<button id="right">▶</button>
+<button id="down">▼</button>
+</div>
+<button id="jump">JUMP</button>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x87ceeb);
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,100);
+const renderer=new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x555555,2));
+const light=new THREE.DirectionalLight(0xffffff,2);
+light.position.set(5,10,5);scene.add(light);
+
+const geo=new THREE.BoxGeometry(1,1,1);
+function makeBlock(x,y,z,color){
+const b=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color}));
+b.position.set(x,y,z);scene.add(b);
+}
+for(let x=-12;x<=12;x++)
+for(let z=-12;z<=12;z++)
+makeBlock(x,-.5,z,0x55aa33);
+
+for(let i=0;i<25;i++){
+let x=Math.floor(Math.random()*20-10);
+let z=Math.floor(Math.random()*20-10);
+makeBlock(x,0,z,0x996633);
+makeBlock(x,1,z,0x888888);
+}
+
+const player=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:0x2266ff}));
+player.position.set(0,1,5);scene.add(player);
+let yaw=0,vy=0;
+const keys={};
+function control(id,k){
+let b=document.getElementById(id);
+b.ontouchstart=e=>{e.preventDefault();keys[k]=true};
+b.ontouchend=()=>keys[k]=false;
+b.onpointerdown=()=>keys[k]=true;
+b.onpointerup=()=>keys[k]=false;
+}
+control('up','w');control('down','s');
+control('left','a');control('right','d');
+document.getElementById('jump').onclick=()=>{if(player.position.y<=1.01)vy=.2};
+
+function loop(){
+requestAnimationFrame(loop);
+let f=(keys.w?1:0)-(keys.s?1:0);
+let s=(keys.d?1:0)-(keys.a?1:0);
+player.position.x+=s*.08;
+player.position.z-=f*.08;
+vy-=.01;player.position.y+=vy;
+if(player.position.y<1){player.position.y=1;vy=0}
+camera.position.set(player.position.x,player.position.y+4,player.position.z+7);
+camera.lookAt(player.position);
+renderer.render(scene,camera);
+}
+loop();
+onresize=()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)};
+</script>
+</body>
+</html>
+```
+
